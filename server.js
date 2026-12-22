@@ -45,7 +45,8 @@ const sessions = {};
 
 // ---------- Express ----------
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+// Раздаём статику из корня проекта (index.html лежит рядом с server.js)
+app.use(express.static(__dirname));
 
 function getIP(req) {
   const fwd = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
@@ -125,7 +126,6 @@ function broadcastOnline() {
 }
 
 io.on('connection', (socket) => {
-  // Убираем старые сообщения сразу при подключении
   cleanupOldMessages();
 
   const mute = data.mutes[socket.userIp];
@@ -138,7 +138,6 @@ io.on('connection', (socket) => {
     mutedUntil
   });
 
-  // Обновляем счётчик онлайна для всех
   broadcastOnline();
 
   socket.on('disconnect', () => {
@@ -159,7 +158,6 @@ io.on('connection', (socket) => {
       }
     }
 
-    // Убираем старые сообщения перед добавлением нового
     cleanupOldMessages();
 
     const msg = {

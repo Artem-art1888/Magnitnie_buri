@@ -479,12 +479,10 @@ function connectSocket() {
 
   socket.on('muted', ({ until }) => showMuted(until));
 
-  // Онлайн-счётчик
   socket.on('online', (count) => {
     document.getElementById('online-counter').textContent = `Сейчас в чате: ${count}`;
   });
 
-  // Автоудаление старых сообщений на сервере
   socket.on('messagesCleaned', () => {
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
     messages = messages.filter(m => m.timestamp >= cutoff);
