@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Магнитные бури</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  transition: background 0.3s;
+}
+
+/* ===== ТЁМНАЯ ТЕМА ===== */
+body.theme-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+}
+body.theme-dark .card,
+body.theme-dark .chat-container,
+body.theme-dark .modal {
+  background: #1e293b;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+body.theme-dark #view1 h1,
+body.theme-dark #view2 h2,
+body.theme-dark .modal h3 { color: #60a5fa; }
+body.theme-dark #view1 p { color: #cbd5e1; }
+body.theme-dark .tabs { background: #0f172a; }
+body.theme-dark .tab { color: #cbd5e1; }
+body.theme-dark .field label { color: #cbd5e1; }
+body.theme-dark .field input {
+  background: #0f172a; color: #f1f5f9; border-color: #334155;
+}
+body.theme-dark .field input:focus { border-color: #3b82f6; }
+body.theme-dark .messages { background: #0f172a; }
+body.theme-dark .msg { background: #334155; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+body.theme-dark .msg-text { color: #f1f5f9; }
+body.theme-dark .msg-time { color: #94a3b8; }
+body.theme-dark .msg-user { color: #60a5fa; }
+body.theme-dark .msg.own { background: #3b82f6; }
+body.theme-dark .msg.own .msg-text,
+body.theme-dark .msg.own .msg-user,
+body.theme-dark .msg.own .msg-time { color: white; }
+body.theme-dark .chat-input-area { border-top-color: #334155; background: #1e293b; }
+body.theme-dark .chat-input-area input {
+  background: #0f172a; color: #f1f5f9; border-color: #334155;
+}
+body.theme-dark .chat-input-area input:focus { border-color: #3b82f6; }
+body.theme-dark .msg-actions button { background: #475569; color: #e2e8f0; }
+body.theme-dark .msg-actions button:hover { background: #64748b; }
+body.theme-dark .pinned-bar { background: #422006; color: #fde68a; border-bottom-color: #78350f; }
+body.theme-dark .muted-notice { background: #450a0a; color: #fecaca; }
+body.theme-dark .theme-opt { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+body.theme-dark .theme-opt.active { background: #1e293b; border-color: #3b82f6; }
+body.theme-dark .theme-section h4 { color: #94a3b8; }
+body.theme-dark .modal-close { background: #334155; color: #e2e8f0; }
+body.theme-dark .online-counter { background: rgba(255,255,255,0.15); }
+
+.view { display: none; width: 100%; }
+.view.active { display: block; }
+
+/* ---------- Страница 1 ---------- */
+#view1 .card {
+  background: white; border-radius: 24px; padding: 56px 40px;
+  max-width: 560px; margin: 0 auto;
+  box-shadow: 0 20px 60px rgba(59,130,246,0.25);
+  text-align: center;
+}
+#view1 h1 { color: #2563eb; font-size: 32px; margin-bottom: 24px; font-weight: 800; letter-spacing: 0.5px; }
+#view1 p { color: #1e3a8a; font-size: 18px; line-height: 1.6; margin-bottom: 32px; }
+
+.btn {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white; border: none; padding: 14px 32px; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(59,130,246,0.4);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Страница 2 ---------- */
+#view2 .card {
+  background: white; border-radius: 24px; padding: 36px;
+  max-width: 440px; margin: 0 auto;
+  box-shadow: 0 20px 60px rgba(59,130,246,0.25);
+}
+#view2 h2 { color: #2563eb; text-align: center; margin-bottom: 24px; font-size: 24px; }
+
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 24px;
+  background: #eff6ff; padding: 4px; border-radius: 12px;
+}
+.tab {
+  flex: 1; padding: 10px; border: none; background: transparent;
+  border-radius: 8px; cursor: pointer; color: #1e3a8a;
+  font-weight: 600; transition: all 0.2s; font-size: 14px;
+}
+.tab.active { background: #3b82f6; color: white; }
+
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; color: #1e3a8a; font-size: 13px;
+  margin-bottom: 6px; font-weight: 600;
+}
+.field input {
+  width: 100%; padding: 12px 14px;
+  border: 2px solid #dbeafe; border-radius: 10px;
+  font-size: 15px; outline: none; transition: border-color 0.2s;
+}
+.field input:focus { border-color: #3b82f6; }
+
+.error { color: #dc2626; font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+
+/* ---------- Страница 3 ---------- */
+#view3 {
+  display: none; width: 100%; max-width: 820px;
+  height: 92vh; max-height: 760px; margin: 0 auto;
+}
+#view3.active { display: flex; flex-direction: column; }
+
+.chat-container {
+  background: white; border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(59,130,246,0.3);
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden;
+}
+.chat-header {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white; padding: 16px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap;
+}
+.chat-header h3 { font-size: 18px; }
+.chat-header .user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.admin-badge {
+  background: #fbbf24; color: #78350f;
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 800;
+}
+.online-counter {
+  background: rgba(255,255,255,0.22);
+  padding: 4px 10px; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+}
+.theme-btn {
+  background: rgba(255,255,255,0.22); color: white;
+  border: none; padding: 8px 14px; border-radius: 10px;
+  cursor: pointer; font-size: 14px; font-weight: 600;
+  transition: background 0.2s;
+}
+.theme-btn:hover { background: rgba(255,255,255,0.38); }
+
+.pinned-bar {
+  background: #fef3c7; border-bottom: 1px solid #fde68a;
+  padding: 10px 20px; font-size: 14px; color: #78350f;
+  display: none;
+}
+.pinned-bar.show { display: block; }
+
+.muted-notice {
+  background: #fee2e2; color: #991b1b;
+  padding: 10px 20px; font-size: 14px; text-align: center;
+  display: none;
+}
+.muted-notice.show { display: block; }
+
+.messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: #eff6ff;
+}
+.msg {
+  background: white; padding: 10px 14px;
+  border-radius: 12px; max-width: 82%;
+  align-self: flex-start;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  word-wrap: break-word;
+}
+.msg.own { background: #dbeafe; align-self: flex-end; }
+.msg.pinned { border: 2px solid #fbbf24; }
+.msg-head {
+  display: flex; justify-content: space-between;
+  gap: 12px; margin-bottom: 4px; font-size: 12px;
+}
+.msg-user { color: #2563eb; font-weight: 700; }
+.msg-time { color: #6b7280; }
+.msg-text { color: #1f2937; font-size: 15px; line-height: 1.4; }
+
+.msg-actions { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.msg-actions button {
+  background: #f3f4f6; border: none; padding: 4px 8px;
+  border-radius: 6px; font-size: 11px; cursor: pointer;
+  color: #374151; transition: background 0.15s;
+}
+.msg-actions button:hover { background: #e5e7eb; }
+.msg-actions button.del { color: #dc2626; }
+.msg-actions button.pin { color: #d97706; }
+.msg-actions button.mute { color: #7c3aed; }
+
+.chat-input-area {
+  padding: 14px; border-top: 1px solid #e5e7eb;
+  display: flex; gap: 8px;
+}
+.chat-input-area input {
+  flex: 1; padding: 12px 16px;
+  border: 2px solid #dbeafe; border-radius: 12px;
+  font-size: 15px; outline: none;
+}
+.chat-input-area input:focus { border-color: #3b82f6; }
+.chat-input-area button {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white; border: none; padding: 12px 24px;
+  border-radius: 12px; cursor: pointer; font-weight: 600;
+}
+.chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ===== Модалка «Темы» ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: white; border-radius: 20px; padding: 24px;
+  max-width: 420px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.modal h3 { margin-bottom: 18px; color: #2563eb; font-size: 20px; }
+
+.theme-section { margin-bottom: 18px; }
+.theme-section h4 {
+  font-size: 12px; color: #6b7280; margin-bottom: 10px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.theme-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-opt {
+  flex: 1; padding: 12px 16px;
+  border: 2px solid #dbeafe; border-radius: 10px;
+  background: white; cursor: pointer; font-size: 14px; font-weight: 600;
+  color: #1e3a8a; transition: all 0.2s;
+}
+.theme-opt:hover { border-color: #3b82f6; }
+.theme-opt.active { border-color: #3b82f6; background: #eff6ff; }
+
+.modal-close {
+  width: 100%; padding: 12px;
+  background: #f3f4f6; border: none; border-radius: 10px;
+  cursor: pointer; font-size: 15px; font-weight: 600; color: #374151;
+}
+.modal-close:hover { background: #e5e7eb; }
+</style>
+</head>
+<body>
+
+<!-- Страница 1 -->
+<div id="view1" class="view active">
+  <div class="card">
+    <h1>Магнитные бури</h1>
+    <p>Мне было нечего делать, так-что я сделал чат с рандомными челиками. Распространяйте чат между людьми для более большей аудитории :)</p>
+    <button class="btn" onclick="showView(2)">Далее →</button>
+  </div>
+</div>
+
+<!-- Страница 2 -->
+<div id="view2" class="view">
+  <div class="card">
+    <h2>Вход в чат</h2>
+    <div class="tabs">
+      <button class="tab active" data-tab="login" onclick="switchTab('login')">Вход</button>
+      <button class="tab" data-tab="register" onclick="switchTab('register')">Регистрация</button>
+      <button class="tab" data-tab="incognito" onclick="switchTab('incognito')">Инкогнито</button>
+    </div>
+
+    <div id="form-login" class="form-panel">
+      <div class="field">
+        <label>Никнейм</label>
+        <input id="login-user" type="text" placeholder="Введите никнейм" maxlength="20">
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input id="login-pass" type="password" placeholder="Введите пароль">
+      </div>
+      <div class="error" id="login-error"></div>
+      <button class="btn" style="width:100%" onclick="doLogin()">Войти</button>
+    </div>
+
+    <div id="form-register" class="form-panel" style="display:none">
+      <div class="field">
+        <label>Никнейм</label>
+        <input id="reg-user" type="text" placeholder="Придумайте никнейм" maxlength="20">
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input id="reg-pass" type="password" placeholder="Придумайте пароль">
+      </div>
+      <div class="error" id="reg-error"></div>
+      <button class="btn" style="width:100%" onclick="doRegister()">Зарегистрироваться</button>
+    </div>
+
+    <div id="form-incognito" class="form-panel" style="display:none">
+      <div class="field">
+        <label>Никнейм</label>
+        <input id="inc-user" type="text" placeholder="Введите любой никнейм" maxlength="20">
+      </div>
+      <div class="error" id="inc-error"></div>
+      <button class="btn" style="width:100%" onclick="doIncognito()">Войти инкогнито</button>
+    </div>
+  </div>
+</div>
+
+<!-- Страница 3 -->
+<div id="view3" class="view">
+  <div class="chat-container">
+    <div class="chat-header">
+      <h3>Магнитные бури</h3>
+      <div class="user-info">
+        <span class="online-counter" id="online-counter">Сейчас в чате: —</span>
+        <button class="theme-btn" onclick="openThemes()">Темы</button>
+        <span id="current-user"></span>
+        <span id="admin-badge" class="admin-badge" style="display:none">ADMIN</span>
+      </div>
+    </div>
+    <div id="pinned-bar" class="pinned-bar"></div>
+    <div id="muted-notice" class="muted-notice"></div>
+    <div id="messages" class="messages"></div>
+    <div class="chat-input-area">
+      <input id="message-input" type="text" placeholder="Напишите сообщение..." maxlength="500" autocomplete="off">
+      <button id="send-btn" onclick="sendMessage()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка «Темы» -->
+<div id="themes-modal" class="modal-overlay" onclick="if(event.target===this)closeThemes()">
+  <div class="modal">
+    <h3>Темы оформления</h3>
+
+    <div class="theme-section">
+      <h4>Режим</h4>
+      <div class="theme-options">
+        <button class="theme-opt" id="mode-light" onclick="setMode('light')">Светлый</button>
+        <button class="theme-opt" id="mode-dark" onclick="setMode('dark')">Тёмный</button>
+      </div>
+    </div>
+
+    <button class="modal-close" onclick="closeThemes()">Готово</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let token = null, username = null, isAdmin = false, socket = null;
+let messages = [];
+
+/* ===== ТЕМЫ ===== */
+let currentMode = localStorage.getItem('chatMode') || 'light';
+
+function applyTheme() {
+  document.body.classList.remove('theme-dark');
+  if (currentMode === 'dark') document.body.classList.add('theme-dark');
+
+  const mLight = document.getElementById('mode-light');
+  const mDark  = document.getElementById('mode-dark');
+  if (mLight) mLight.classList.toggle('active', currentMode === 'light');
+  if (mDark)  mDark.classList.toggle('active', currentMode === 'dark');
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  localStorage.setItem('chatMode', mode);
+  applyTheme();
+}
+function openThemes() {
+  document.getElementById('themes-modal').classList.add('show');
+  applyTheme();
+}
+function closeThemes() {
+  document.getElementById('themes-modal').classList.remove('show');
+}
+
+applyTheme();
+
+/* ===== Навигация ===== */
+function showView(n) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view' + n).classList.add('active');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.tab[data-tab="' + tab + '"]').classList.add('active');
+  document.querySelectorAll('.form-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('form-' + tab).style.display = 'block';
+}
+
+/* ===== API ===== */
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+async function doLogin() {
+  const r = await api('/api/login', {
+    username: document.getElementById('login-user').value.trim(),
+    password: document.getElementById('login-pass').value
+  });
+  document.getElementById('login-error').textContent = r.ok ? '' : r.error;
+  if (r.ok) { token = r.token; username = r.username; isAdmin = r.isAdmin; enterChat(); }
+}
+
+async function doRegister() {
+  const r = await api('/api/register', {
+    username: document.getElementById('reg-user').value.trim(),
+    password: document.getElementById('reg-pass').value
+  });
+  document.getElementById('reg-error').textContent = r.ok ? '' : r.error;
+  if (r.ok) { token = r.token; username = r.username; isAdmin = r.isAdmin; enterChat(); }
+}
+
+async function doIncognito() {
+  const r = await api('/api/incognito', {
+    username: document.getElementById('inc-user').value.trim()
+  });
+  document.getElementById('inc-error').textContent = r.ok ? '' : r.error;
+  if (r.ok) { token = r.token; username = r.username; isAdmin = r.isAdmin; enterChat(); }
+}
+
+function enterChat() {
+  document.getElementById('current-user').textContent = username;
+  if (isAdmin) document.getElementById('admin-badge').style.display = 'inline-block';
+  showView(3);
+  connectSocket();
+}
+
+/* ===== Socket.IO ===== */
+function connectSocket() {
+  socket = io({ auth: { token } });
+
+  socket.on('connect_error', () => {
+    alert('Сессия истекла, войдите заново');
+    showView(2);
+  });
+
+  socket.on('init', (d) => {
+    messages = d.messages;
+    renderMessages();
+    if (d.mutedUntil) showMuted(d.mutedUntil);
+  });
+
+  socket.on('newMessage', (msg) => {
+    messages.push(msg);
+    renderMessages();
+  });
+
+  socket.on('messageDeleted', (id) => {
+    messages = messages.filter(m => m.id !== id);
+    renderMessages();
+  });
+
+  socket.on('messagePinned', ({ id, pinned }) => {
+    messages.forEach(m => m.pinned = (m.id === id && pinned));
+    renderMessages();
+  });
+
+  socket.on('muted', ({ until }) => showMuted(until));
+
+  // Онлайн-счётчик
+  socket.on('online', (count) => {
+    document.getElementById('online-counter').textContent = `Сейчас в чате: ${count}`;
+  });
+
+  // Автоудаление старых сообщений на сервере
+  socket.on('messagesCleaned', () => {
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    messages = messages.filter(m => m.timestamp >= cutoff);
+    renderMessages();
+  });
+}
+
+function showMuted(until) {
+  const notice = document.getElementById('muted-notice');
+  const sendBtn = document.getElementById('send-btn');
+  const input = document.getElementById('message-input');
+  const update = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    if (left <= 0) {
+      notice.classList.remove('show');
+      sendBtn.disabled = false;
+      input.disabled = false;
+      return;
+    }
+    const m = Math.floor(left / 60), s = left % 60;
+    notice.textContent = `🚫 Вы заглушены. Осталось: ${m}:${String(s).padStart(2,'0')}`;
+    notice.classList.add('show');
+    sendBtn.disabled = true;
+    input.disabled = true;
+    setTimeout(update, 1000);
+  };
+  update();
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatTime(ts) {
+  return new Date(ts).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+}
+
+function renderMessages() {
+  const c = document.getElementById('messages');
+  c.innerHTML = '';
+
+  const pinned = messages.find(m => m.pinned);
+  const pinnedBar = document.getElementById('pinned-bar');
+  if (pinned) {
+    pinnedBar.innerHTML = `📌 <b>${escapeHtml(pinned.user)}</b>: ${escapeHtml(pinned.text)}`;
+    pinnedBar.classList.add('show');
+  } else {
+    pinnedBar.classList.remove('show');
+  }
+
+  messages.forEach(msg => {
+    const div = document.createElement('div');
+    div.className = 'msg' + (msg.user === username ? ' own' : '') + (msg.pinned ? ' pinned' : '');
+    let actions = '';
+    if (isAdmin) {
+      actions = `<div class="msg-actions">
+        <button class="del" onclick="deleteMsg('${msg.id}')">Удалить</button>
+        <button class="pin" onclick="pinMsg('${msg.id}')">${msg.pinned ? 'Открепить' : 'Закрепить'}</button>
+        ${msg.user !== 'Artem' ? `<button class="mute" onclick="muteUser('${msg.id}')">Мут</button>` : ''}
+      </div>`;
+    }
+    div.innerHTML = `
+      <div class="msg-head">
+        <span class="msg-user">${escapeHtml(msg.user)}</span>
+        <span class="msg-time">${formatTime(msg.timestamp)}</span>
+      </div>
+      <div class="msg-text">${escapeHtml(msg.text)}</div>
+      ${actions}
+    `;
+    c.appendChild(div);
+  });
+
+  c.scrollTop = c.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('message-input');
+  const text = input.value.trim();
+  if (!text || !socket) return;
+  socket.emit('sendMessage', text);
+  input.value = '';
+}
+
+document.getElementById('message-input').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+function deleteMsg(id) {
+  if (!confirm('Удалить это сообщение?')) return;
+  socket.emit('deleteMessage', id);
+}
+function pinMsg(id) { socket.emit('pinMessage', id); }
+function muteUser(id) {
+  const mins = prompt('На сколько минут заглушить пользователя?', '10');
+  if (!mins) return;
+  const n = parseInt(mins);
+  if (isNaN(n) || n <= 0) return;
+  socket.emit('muteUser', { id, minutes: n });
+}
+</script>
+</body>
+</html>

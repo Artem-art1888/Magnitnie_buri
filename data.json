@@ -1,0 +1,44 @@
+{
+  "users": {
+    "goida": {
+      "password": "a327c975a374ea287f80c7af102c94cb3942b94a642e10e267e89b7021885678",
+      "createdAt": 1797971940906
+    }
+  },
+  "messages": [
+    {
+      "id": "298c62dbffde9d54",
+      "user": "dsfsadf",
+      "text": "scasfasdfsdfasdfsadfsadfjkshdajfhsdlkjfhsddfkjhsjkfhsadkjfhsdkjfhsadkjfhaskjdfhskjdafhkasddf",
+      "timestamp": 1797969977390,
+      "pinned": false,
+      "ip": "::1"
+    },
+    {
+      "id": "bfa1e8786365d275",
+      "user": "dsfsadf",
+      "text": "Привет шахедики",
+      "timestamp": 1797969982490,
+      "pinned": false,
+      "ip": "::1"
+    },
+    {
+      "id": "6c360d471b154b30",
+      "user": "Artem",
+      "text": "Привет это Админ",
+      "timestamp": 1797970033880,
+      "pinned": true,
+      "ip": "::1"
+    },
+    {
+      "id": "014c61538f978994",
+      "user": "goida",
+      "text": "Это Гойда (Меня забанят)",
+      "timestamp": 1797971957873,
+      "pinned": false,
+      "ip": "::1"
+    }
+  ],
+  "mutes": {
+  }
+}
